@@ -8,7 +8,22 @@
   <link rel="icon" type="image/jpeg" href="icon.jpeg">
   <link rel="apple-touch-icon" href="icon.jpeg">
   <meta name="theme-color" content="#14502A">
+
   <style>
+      /* Mini-Trendlinie (Sparkline) im Header */
+    .step-header-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sparkline-svg {
+      width: 88px;
+      height: 22px;
+      display: none;
+      overflow: visible;
+    }
     /* ==========================================================================
        Design-Tokens & Basis-Layout
        ========================================================================== */
@@ -1332,7 +1347,10 @@
       <section class="card stagger-item" style="transition-delay: 240ms;" aria-label="Aktueller Schritt">
         <div class="card-header">
           <h2 class="card-title">Aktueller Schritt</h2>
-          <span class="card-meta" id="currentStepMeta">Noch kein Schritt aufgezeichnet</span>
+          <div class="step-header-right">
+            <svg class="sparkline-svg" id="stepSparkline" viewBox="0 0 88 22" aria-label="Trend der letzten 8 Schritte"></svg>
+            <span class="card-meta" id="currentStepMeta">Noch kein Schritt aufgezeichnet</span>
+          </div>
         </div>
 
         <!-- UPGRADE 4: Normwert-Tacho (Radial Gauge) -->

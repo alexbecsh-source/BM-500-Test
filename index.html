@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/jpeg" href="icon.jpeg">
   <link rel="apple-touch-icon" href="icon.jpeg">
-  <meta name="theme-color" content="#14532d">
+  <meta name="theme-color" content="#14502A">
   <style>
     /* ==========================================================================
        Design-Tokens & Basis-Layout
@@ -32,6 +32,121 @@
       --radius-card: 16px;
       --radius-inner: 12px;
       --shadow-card: 0 2px 10px rgba(20, 83, 45, 0.06);
+      --track-bg: #e2e8f0;
+      --seg-bg: #e5ece8;
+      --canvas-bg: #fcfefd;
+    }
+
+    /* ==========================================================================
+       UPGRADE 6: Dark Mode / Hallen-Modus
+       ========================================================================== */
+    body.dark-mode {
+      --bg-page: #0c1410;
+      --bg-card: #132019;
+      --bg-subtle: #192a21;
+      --green-dark: #4ade80;
+      --green-mid: #22c55e;
+      --green-accent: #4ade80;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --green-border: rgba(74, 222, 128, 0.32);
+      --amber-main: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --red-dark: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.16);
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #24382d;
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+      --track-bg: #24382d;
+      --seg-bg: #1e3127;
+      --canvas-bg: #101b15;
+    }
+
+    body.dark-mode .app-header {
+      background: linear-gradient(135deg, #103d20 0%, #14502A 100%);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    body.dark-mode .mode-btn.active {
+      background: #4ade80;
+      color: #0b1911;
+    }
+
+    body.dark-mode .btn-primary {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    body.dark-mode .btn-primary:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    body.dark-mode .btn-outline {
+      background: transparent;
+      color: #4ade80;
+      border-color: #22c55e;
+    }
+
+    body.dark-mode .btn-stop {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    body.dark-mode .tab-btn.active {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    body.dark-mode .seg-btn.active {
+      background: #132019;
+      color: #4ade80;
+    }
+
+    body.dark-mode .sim-card {
+      background: #14231b;
+      border-color: #2d4c3b;
+    }
+
+    body.dark-mode .sim-btn {
+      background: #192a21;
+      color: #4ade80;
+      border-color: #2d4c3b;
+    }
+
+    body.dark-mode .info-callout {
+      background: #16291f;
+      border-left-color: #4ade80;
+    }
+
+    body.dark-mode .badge-pill {
+      background: #24382d;
+      color: #cbd5e1;
+    }
+
+    body.dark-mode .badge-pill.ok {
+      background: var(--green-soft);
+      color: #4ade80;
+    }
+
+    body.dark-mode .badge-pill.live {
+      background: var(--red-soft);
+      color: #f87171;
+    }
+
+    body.dark-mode .btn-small:hover:not(:disabled) {
+      background: #22382c;
+    }
+
+    body.dark-mode .toast {
+      background: #22c55e;
+      color: #09150e;
+    }
+
+    body.dark-mode .footer-silhouette {
+      mix-blend-mode: screen;
+      opacity: 0.14;
+      filter: invert(1);
     }
 
     * {
@@ -50,6 +165,7 @@
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     .app-container {
@@ -64,10 +180,26 @@
     }
 
     /* ==========================================================================
-       1. Header (Dunkelgrün)
+       UPGRADE 1: Versetzter Einblend-Effekt (Staggered Entrance)
+       ========================================================================== */
+    .stagger-item {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.app-revealed .stagger-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       1. Header (Dunkelgrün) + UPGRADE 5: Dezente Court-Linien
        ========================================================================== */
     .app-header {
-      background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #14502A 0%, #166534 100%);
       color: #ffffff;
       border-radius: var(--radius-card);
       padding: 18px 18px 16px;
@@ -77,12 +209,27 @@
       gap: 14px;
     }
 
+    .header-court-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.08;
+      z-index: 0;
+    }
+
+    .app-header > *:not(.header-court-bg) {
+      position: relative;
+      z-index: 1;
+    }
+
     .header-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .header-title {
@@ -96,6 +243,29 @@
       font-size: 0.84rem;
       color: rgba(255, 255, 255, 0.82);
       margin-top: 3px;
+    }
+
+    .theme-toggle-btn {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .theme-toggle-btn:active {
+      transform: scale(0.94);
     }
 
     .header-controls {
@@ -118,12 +288,28 @@
       font-weight: 600;
     }
 
+    /* UPGRADE 2: Pulsierender Verbindungs-Ring (Live-Radar) */
     .status-dot {
+      position: relative;
       width: 9px;
       height: 9px;
       border-radius: 50%;
       background: #4ade80;
       box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.28);
+    }
+
+    .status-dot:not(.offline)::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 2px solid #4ade80;
+      animation: bmPulseRing 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes bmPulseRing {
+      0% { transform: scale(0.9); opacity: 0.85; }
+      75%, 100% { transform: scale(2.2); opacity: 0; }
     }
 
     .status-dot.offline {
@@ -153,7 +339,7 @@
 
     .mode-btn.active {
       background: #ffffff;
-      color: var(--green-dark);
+      color: #14502A;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
     }
 
@@ -181,6 +367,7 @@
       border: 1px solid var(--border-color);
       box-shadow: var(--shadow-card);
       padding: 16px;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
 
     .card-header {
@@ -328,7 +515,7 @@
     .athlete-select:focus {
       outline: none;
       border-color: var(--green-mid);
-      background: #ffffff;
+      background: var(--bg-card);
     }
 
     .btn-add-athlete {
@@ -387,7 +574,7 @@
     .text-input:focus {
       outline: none;
       border-color: var(--green-mid);
-      background: #ffffff;
+      background: var(--bg-card);
     }
 
     /* ==========================================================================
@@ -496,27 +683,52 @@
     }
 
     /* ==========================================================================
-       Tab 1: Aktueller Schritt & Referenz-Vergleich
+       Tab 1: Aktueller Schritt + UPGRADE 4 (Radial Gauge) + UPGRADE 3 (Pop)
        ========================================================================== */
-    .current-step-main {
+    .gauge-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 300px;
+      margin: 2px auto 14px;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+    }
+
+    .gauge-svg {
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      display: block;
+    }
+
+    .gauge-center {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
     }
 
     .big-ms {
-      font-size: 2.6rem;
+      font-size: 2.55rem;
       font-weight: 800;
       color: var(--green-dark);
       line-height: 1;
       letter-spacing: -0.03em;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .big-ms.pop {
+      transform: scale(1.1);
     }
 
     .big-ms span {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
       color: var(--text-muted);
       margin-left: 4px;
@@ -526,9 +738,9 @@
       background: var(--green-soft);
       color: var(--green-dark);
       border: 1px solid var(--green-border);
-      padding: 7px 14px;
+      padding: 5px 13px;
       border-radius: 999px;
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       font-weight: 800;
     }
 
@@ -563,7 +775,7 @@
     .bar-track {
       position: relative;
       height: 12px;
-      background: #e2e8f0;
+      background: var(--track-bg);
       border-radius: 999px;
       overflow: visible;
       margin: 4px 0;
@@ -610,7 +822,7 @@
 
     .segmented {
       display: inline-flex;
-      background: #e5ece8;
+      background: var(--seg-bg);
       padding: 3px;
       border-radius: 9px;
       gap: 2px;
@@ -685,7 +897,7 @@
     .canvas-wrap {
       width: 100%;
       height: 240px;
-      background: #fcfefd;
+      background: var(--canvas-bg);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-inner);
       overflow: hidden;
@@ -856,7 +1068,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(17, 24, 39, 0.45);
+      background: rgba(17, 24, 39, 0.55);
       display: none;
       align-items: center;
       justify-content: center;
@@ -872,7 +1084,7 @@
       background: var(--bg-card);
       border-radius: var(--radius-card);
       border: 1px solid var(--border-color);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
       max-width: 400px;
       width: 100%;
       padding: 20px;
@@ -958,54 +1170,82 @@
   </style>
 </head>
 <body>
-  <!-- BM-500 Start-Logo (1,5 Sekunden) + App-Installation -->
+  <!-- BM-500 Start-Logo + Ausfallschritt + Lade-Linie -->
   <div id="bmSplash" style="position:fixed;inset:0;z-index:99999;background:#14502A;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity 0.4s ease;">
-  <img id="bmLogo" src="icon.jpeg" alt="BM-500" style="position:absolute;width:240px;height:240px;object-fit:contain;transition:opacity 0.35s ease, transform 0.35s ease;">
-  <div id="bmLungeWrap" style="position:absolute;display:flex;flex-direction:column;align-items:center;gap:22px;opacity:0;transform:translateX(-45px) scale(0.92);transition:opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);">
-    <img src="lunge.png" alt="Ausfallschritt" style="width:260px;height:260px;object-fit:contain;mix-blend-mode:lighten;">
-    <div style="width:160px;height:3px;background:rgba(255,255,255,0.22);border-radius:999px;overflow:hidden;">
-      <div id="bmBarFill" style="width:0%;height:100%;background:#ffffff;border-radius:999px;transition:width 1.05s cubic-bezier(0.22, 1, 0.36, 1);"></div>
+    <img id="bmLogo" src="icon.jpeg" alt="BM-500" style="position:absolute;width:240px;height:240px;object-fit:contain;transition:opacity 0.35s ease, transform 0.35s ease;">
+    <div id="bmLungeWrap" style="position:absolute;display:flex;flex-direction:column;align-items:center;gap:22px;opacity:0;transform:translateX(-45px) scale(0.92);transition:opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);">
+      <img src="lunge.png" alt="Ausfallschritt" style="width:260px;height:260px;object-fit:contain;mix-blend-mode:lighten;">
+      <div style="width:160px;height:3px;background:rgba(255,255,255,0.22);border-radius:999px;overflow:hidden;">
+        <div id="bmBarFill" style="width:0%;height:100%;background:#ffffff;border-radius:999px;transition:width 1.05s cubic-bezier(0.22, 1, 0.36, 1);"></div>
+      </div>
     </div>
   </div>
-</div>
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js');
-  }
-  setTimeout(function() {
-    var logo = document.getElementById('bmLogo');
-    var wrap = document.getElementById('bmLungeWrap');
-    var bar = document.getElementById('bmBarFill');
-    if (logo) {
-      logo.style.opacity = '0';
-      logo.style.transform = 'scale(0.92)';
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
     }
-    if (wrap) {
-      wrap.style.opacity = '1';
-      wrap.style.transform = 'translateX(0) scale(1)';
-    }
-    if (bar) {
-      setTimeout(function() { bar.style.width = '100%'; }, 60);
-    }
-  }, 650);
+    setTimeout(function() {
+      var logo = document.getElementById('bmLogo');
+      var wrap = document.getElementById('bmLungeWrap');
+      var bar = document.getElementById('bmBarFill');
+      if (logo) {
+        logo.style.opacity = '0';
+        logo.style.transform = 'scale(0.92)';
+      }
+      if (wrap) {
+        wrap.style.opacity = '1';
+        wrap.style.transform = 'translateX(0) scale(1)';
+      }
+      if (bar) {
+        setTimeout(function() { bar.style.width = '100%'; }, 60);
+      }
+    }, 650);
 
-  setTimeout(function() {
-    var s = document.getElementById('bmSplash');
-    if (s) {
-      s.style.opacity = '0';
-      setTimeout(function() { s.remove(); }, 400);
-    }
-  }, 1850);
-</script>
+    setTimeout(function() {
+      var s = document.getElementById('bmSplash');
+      if (s) {
+        s.style.opacity = '0';
+        setTimeout(function() { s.remove(); }, 400);
+      }
+      document.body.classList.add('app-revealed');
+    }, 1850);
+  </script>
+
   <div class="app-container">
 
     <!-- 1. HEADER -->
-    <header class="app-header">
+    <header class="app-header stagger-item" style="transition-delay: 0ms;">
+      <!-- UPGRADE 5: Dezente Badminton-Court-Linien -->
+      <svg class="header-court-bg" viewBox="0 0 400 180" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <g fill="none" stroke="#ffffff" stroke-width="1.6">
+          <rect x="170" y="14" width="216" height="152" rx="2"/>
+          <line x1="170" y1="30" x2="386" y2="30"/>
+          <line x1="170" y1="150" x2="386" y2="150"/>
+          <line x1="215" y1="14" x2="215" y2="166"/>
+          <line x1="364" y1="14" x2="364" y2="166"/>
+          <line x1="215" y1="90" x2="386" y2="90"/>
+          <line x1="170" y1="90" x2="215" y2="90" stroke-dasharray="4 4"/>
+        </g>
+      </svg>
+
       <div class="header-top">
         <div>
           <h1 class="header-title">BM-500</h1>
           <p class="header-subtitle">Badminton Sensormatte • Bodenkontaktzeit-Analyse • XIAO ESP32-S3</p>
         </div>
+        <!-- UPGRADE 6: Dark-Mode Schalter -->
+        <button type="button" class="theme-toggle-btn" id="btnThemeToggle" aria-label="Hallen-Modus (Dark Mode) umschalten" title="Dark Mode umschalten">
+          <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+        </button>
       </div>
 
       <div class="header-controls">
@@ -1030,7 +1270,7 @@
     </header>
 
     <!-- 2. ATHLETEN-LEISTE -->
-    <section class="card athlete-bar" aria-label="Athleten-Auswahl">
+    <section class="card athlete-bar stagger-item" style="transition-delay: 60ms;" aria-label="Athleten-Auswahl">
       <div class="athlete-select-row">
         <select id="selectAthlete" class="athlete-select" aria-label="Aktiven Athleten wählen"></select>
         <button type="button" class="btn btn-add-athlete" id="btnAddAthlete">+ Neuer Athlet</button>
@@ -1049,7 +1289,7 @@
     </section>
 
     <!-- 3. TAB-NAVIGATION -->
-    <nav class="tab-nav" role="tablist" aria-label="Hauptnavigation">
+    <nav class="tab-nav stagger-item" style="transition-delay: 120ms;" role="tablist" aria-label="Hauptnavigation">
       <button type="button" class="tab-btn active" data-tab="tab-live" role="tab" aria-selected="true">Live-Messung</button>
       <button type="button" class="tab-btn" data-tab="tab-norms" role="tab" aria-selected="false">Normwerte</button>
       <button type="button" class="tab-btn" data-tab="tab-export" role="tab" aria-selected="false">Athlet &amp; Export</button>
@@ -1061,7 +1301,7 @@
     <main id="tab-live" class="tab-panel active">
 
       <!-- Steuerung & Ablauf -->
-      <section class="card" aria-label="Steuerung und Ablauf">
+      <section class="card stagger-item" style="transition-delay: 180ms;" aria-label="Steuerung und Ablauf">
         <div class="card-header">
           <h2 class="card-title">Steuerung &amp; Ablauf</h2>
           <span class="card-meta" id="ctrlMeta">Zuerst Nullpunkt kalibrieren</span>
@@ -1089,15 +1329,32 @@
       </section>
 
       <!-- Aktueller Schritt -->
-      <section class="card" aria-label="Aktueller Schritt">
+      <section class="card stagger-item" style="transition-delay: 240ms;" aria-label="Aktueller Schritt">
         <div class="card-header">
           <h2 class="card-title">Aktueller Schritt</h2>
           <span class="card-meta" id="currentStepMeta">Noch kein Schritt aufgezeichnet</span>
         </div>
 
-        <div class="current-step-main">
-          <div class="big-ms"><strong id="currentMs">--</strong><span>ms</span></div>
-          <span class="cat-badge" id="currentCatBadge">Bereit</span>
+        <!-- UPGRADE 4: Normwert-Tacho (Radial Gauge) -->
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 260 148" aria-hidden="true">
+            <!-- Hintergrund-Bogen -->
+            <path d="M 24 134 A 106 106 0 0 1 236 134" fill="none" stroke="var(--track-bg)" stroke-width="14" stroke-linecap="round"/>
+            <!-- Dynamische Farbzonen (Grün = <= Referenz, Gelb = +15%, Rot = > +15%) -->
+            <path id="gaugeZoneGreen" d="" fill="none" stroke="#22c55e" stroke-width="14" stroke-linecap="round" opacity="0.28"/>
+            <path id="gaugeZoneAmber" d="" fill="none" stroke="#f59e0b" stroke-width="14" opacity="0.28"/>
+            <path id="gaugeZoneRed" d="" fill="none" stroke="#ef4444" stroke-width="14" stroke-linecap="round" opacity="0.28"/>
+            <!-- Aktiver Füll-Bogen -->
+            <path id="gaugeActiveArc" d="" fill="none" stroke="#22c55e" stroke-width="14" stroke-linecap="round"/>
+            <!-- Referenz-Markierung (Strich) -->
+            <line id="gaugeRefTick" x1="130" y1="20" x2="130" y2="36" stroke="var(--text-primary)" stroke-width="2.5" stroke-linecap="round" opacity="0"/>
+            <!-- Leuchtender Marker-Punkt -->
+            <circle id="gaugeDot" cx="24" cy="134" r="7" fill="#ffffff" stroke="#22c55e" stroke-width="3.5" opacity="0"/>
+          </svg>
+          <div class="gauge-center">
+            <div class="big-ms" id="bigMsWrap"><strong id="currentMs">--</strong><span>ms</span></div>
+            <span class="cat-badge" id="currentCatBadge">Bereit</span>
+          </div>
         </div>
 
         <div class="ref-box">
@@ -1128,7 +1385,7 @@
       </section>
 
       <!-- Demo-Simulator -->
-      <section class="card sim-card" id="demoSimCard" aria-label="Demo-Simulator">
+      <section class="card sim-card stagger-item" style="transition-delay: 300ms;" id="demoSimCard" aria-label="Demo-Simulator">
         <div class="card-header">
           <h2 class="card-title">Demo-Simulator: Schritt auslösen</h2>
           <span class="card-meta">500 Hz • 12-Bit ADC</span>
@@ -1143,7 +1400,7 @@
       </section>
 
       <!-- ADC-Rohzeitkurve -->
-      <section class="card" aria-label="ADC-Rohzeitkurve">
+      <section class="card stagger-item" style="transition-delay: 360ms;" aria-label="ADC-Rohzeitkurve">
         <div class="card-header">
           <div>
             <h2 class="card-title">ADC-Rohzeitkurve (12-Bit)</h2>
@@ -1161,7 +1418,7 @@
 
         <div class="chart-legend">
           <span class="legend-item">
-            <span class="legend-line" style="background:#14532d;"></span> ADC-Signal (0–4095)
+            <span class="legend-line" style="background:var(--green-dark);"></span> ADC-Signal (0–4095)
           </span>
           <span class="legend-item">
             <span class="legend-line" style="background:#dc2626;"></span> Schwelle (IC)
@@ -1339,6 +1596,7 @@
 
       const CATEGORY_ORDER = ['sidestep', 'explosiv', 'tief', 'normal', 'lang'];
       const STORAGE_KEY = 'badminton_sensormatte_athletes_v1';
+      const THEME_KEY = 'bm500_dark_mode';
 
       /* ======================================================================
          App-Zustand & localStorage
@@ -1418,6 +1676,10 @@
          DOM-Referenzen
          ====================================================================== */
       const el = {
+        btnThemeToggle: document.getElementById('btnThemeToggle'),
+        iconMoon: document.getElementById('iconMoon'),
+        iconSun: document.getElementById('iconSun'),
+
         statusDot: document.getElementById('statusDot'),
         statusText: document.getElementById('statusText'),
         btnModeDemo: document.getElementById('btnModeDemo'),
@@ -1443,8 +1705,16 @@
         hintMeasure: document.getElementById('hintMeasure'),
 
         currentStepMeta: document.getElementById('currentStepMeta'),
+        bigMsWrap: document.getElementById('bigMsWrap'),
         currentMs: document.getElementById('currentMs'),
         currentCatBadge: document.getElementById('currentCatBadge'),
+        gaugeZoneGreen: document.getElementById('gaugeZoneGreen'),
+        gaugeZoneAmber: document.getElementById('gaugeZoneAmber'),
+        gaugeZoneRed: document.getElementById('gaugeZoneRed'),
+        gaugeActiveArc: document.getElementById('gaugeActiveArc'),
+        gaugeRefTick: document.getElementById('gaugeRefTick'),
+        gaugeDot: document.getElementById('gaugeDot'),
+
         refLabelText: document.getElementById('refLabelText'),
         refDiffText: document.getElementById('refDiffText'),
         refBarFill: document.getElementById('refBarFill'),
@@ -1484,6 +1754,120 @@
       const ctx = el.canvas.getContext('2d');
       let toastTimer = null;
       let pendingConfirmAction = null;
+      let lastAnimatedContactId = null;
+      let countAnimFrame = null;
+
+      /* ======================================================================
+         UPGRADE 6: Dark-Mode Steuerung
+         ====================================================================== */
+      function applyTheme(isDark) {
+        document.body.classList.toggle('dark-mode', isDark);
+        el.iconMoon.style.display = isDark ? 'none' : 'block';
+        el.iconSun.style.display = isDark ? 'block' : 'none';
+        try {
+          localStorage.setItem(THEME_KEY, isDark ? '1' : '0');
+        } catch (err) {}
+        drawCanvas();
+      }
+
+      function initTheme() {
+        try {
+          if (localStorage.getItem(THEME_KEY) === '1') {
+            applyTheme(true);
+          }
+        } catch (err) {}
+      }
+
+      /* ======================================================================
+         UPGRADE 4: Radial-Gauge (Halbkreis-Tacho) Helfer
+         ====================================================================== */
+      function polarPoint(cx, cy, r, frac) {
+        const angle = Math.PI * (1 - Math.max(0, Math.min(1, frac)));
+        return {
+          x: cx + r * Math.cos(angle),
+          y: cy - r * Math.sin(angle)
+        };
+      }
+
+      function arcPath(cx, cy, r, fStart, fEnd) {
+        const s = Math.max(0, Math.min(1, fStart));
+        const e = Math.max(0, Math.min(1, fEnd));
+        if (e - s <= 0.002) return '';
+        const p1 = polarPoint(cx, cy, r, s);
+        const p2 = polarPoint(cx, cy, r, e);
+        return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} A ${r} ${r} 0 0 1 ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+      }
+
+      function updateGauge(durationMs, refVal, maxScale) {
+        const cx = 130, cy = 134, r = 106;
+        if (durationMs == null) {
+          el.gaugeZoneGreen.setAttribute('d', '');
+          el.gaugeZoneAmber.setAttribute('d', '');
+          el.gaugeZoneRed.setAttribute('d', '');
+          el.gaugeActiveArc.setAttribute('d', '');
+          el.gaugeRefTick.setAttribute('opacity', '0');
+          el.gaugeDot.setAttribute('opacity', '0');
+          return;
+        }
+
+        const refFrac = Math.min(0.85, Math.max(0.15, refVal / maxScale));
+        const amberEnd = Math.min(0.95, (refVal * 1.15) / maxScale);
+        const valFrac = Math.min(1, Math.max(0.02, durationMs / maxScale));
+
+        // 3 Normwert-Zonen
+        el.gaugeZoneGreen.setAttribute('d', arcPath(cx, cy, r, 0, refFrac));
+        el.gaugeZoneAmber.setAttribute('d', arcPath(cx, cy, r, refFrac, amberEnd));
+        el.gaugeZoneRed.setAttribute('d', arcPath(cx, cy, r, amberEnd, 1));
+
+        // Farbe je nach Normwert-Zone
+        let color = '#22c55e';
+        if (durationMs > refVal * 1.15) color = '#ef4444';
+        else if (durationMs > refVal) color = '#f59e0b';
+
+        el.gaugeActiveArc.setAttribute('d', arcPath(cx, cy, r, 0, valFrac));
+        el.gaugeActiveArc.setAttribute('stroke', color);
+
+        // Referenz-Markierung
+        const tIn = polarPoint(cx, cy, r - 9, refFrac);
+        const tOut = polarPoint(cx, cy, r + 9, refFrac);
+        el.gaugeRefTick.setAttribute('x1', tIn.x.toFixed(1));
+        el.gaugeRefTick.setAttribute('y1', tIn.y.toFixed(1));
+        el.gaugeRefTick.setAttribute('x2', tOut.x.toFixed(1));
+        el.gaugeRefTick.setAttribute('y2', tOut.y.toFixed(1));
+        el.gaugeRefTick.setAttribute('opacity', '0.85');
+
+        // Marker-Punkt am aktuellen Messwert
+        const dotP = polarPoint(cx, cy, r, valFrac);
+        el.gaugeDot.setAttribute('cx', dotP.x.toFixed(1));
+        el.gaugeDot.setAttribute('cy', dotP.y.toFixed(1));
+        el.gaugeDot.setAttribute('stroke', color);
+        el.gaugeDot.setAttribute('opacity', '1');
+      }
+
+      /* ======================================================================
+         UPGRADE 3: Count-Up & Pop-Animation für Messwerte
+         ====================================================================== */
+      function animateMsValue(targetVal) {
+        if (countAnimFrame) cancelAnimationFrame(countAnimFrame);
+        const startVal = Math.max(0, Math.round(targetVal * 0.55));
+        const duration = 220;
+        const startTime = performance.now();
+
+        el.bigMsWrap.classList.add('pop');
+        setTimeout(() => el.bigMsWrap.classList.remove('pop'), 190);
+
+        function tick(now) {
+          const p = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.currentMs.textContent = Math.round(startVal + (targetVal - startVal) * eased);
+          if (p < 1) {
+            countAnimFrame = requestAnimationFrame(tick);
+          } else {
+            el.currentMs.textContent = targetVal;
+          }
+        }
+        countAnimFrame = requestAnimationFrame(tick);
+      }
 
       function showToast(msg) {
         el.toast.textContent = msg;
@@ -1520,7 +1904,6 @@
         const points = [];
         let adcMax = rest;
 
-        // Leichte individuelle Kurvenvariation (Landungs-Peak vs. Abstoß-Peak)
         const impactBoost = 0.06 + Math.random() * 0.08;
         const pushBoost = 0.04 + Math.random() * 0.07;
 
@@ -1528,16 +1911,13 @@
           let val = rest + (Math.random() - 0.5) * 18;
 
           if (i >= icIdx && i <= toIdx) {
-            const p = (i - icIdx) / contactLen; // 0..1
+            const p = (i - icIdx) / contactLen;
             let env = 1;
             if (p < 0.12) {
-              // Schneller Anstieg beim Aufsetzen (IC)
               env = Math.pow(p / 0.12, 0.7);
             } else if (p > 0.88) {
-              // Schneller Abfall beim Abstoß (TO)
               env = Math.pow((1 - p) / 0.12, 0.75);
             } else {
-              // Plateau mit leichtem Landungs- und Abstoß-Gipfel
               const impact = impactBoost * Math.exp(-Math.pow((p - 0.24) / 0.12, 2));
               const push = pushBoost * Math.exp(-Math.pow((p - 0.76) / 0.14, 2));
               env = 0.92 + impact + push;
@@ -1589,7 +1969,6 @@
         state.selectedContactId = newContact.id;
         saveToStorage();
 
-        // Puls in Live-Oszilloskop einspeisen
         const scopeSamples = Math.max(14, Math.min(68, Math.round(durationMs / 18)));
         const slice = curve.points.slice(curve.icIdx - 2, curve.toIdx + 3);
         for (let i = 0; i < scopeSamples; i++) {
@@ -1630,7 +2009,6 @@
       }
 
       function updateUI() {
-        // Header Status & Modus
         const isLive = state.mode === 'live';
         el.btnModeDemo.classList.toggle('active', !isLive);
         el.btnModeLive.classList.toggle('active', isLive);
@@ -1650,7 +2028,6 @@
         el.hdrAdcThresh.textContent = state.adcThreshold;
         el.hdrAdcReset.textContent = state.adcReset;
 
-        // Steuerung Schritt 1 & 2
         const liveBlocked = isLive && !state.espConnected;
         el.btnCalibrate.disabled = state.isCalibrating || liveBlocked;
 
@@ -1696,14 +2073,12 @@
           el.ctrlMeta.textContent = liveBlocked ? 'Warte auf ESP32-Verbindung' : 'Zuerst Nullpunkt kalibrieren';
         }
 
-        // Demo-Simulator Buttons
         el.demoSimCard.style.display = isLive ? 'none' : 'block';
         const simEnabled = !isLive && state.isCalibrated && state.isMeasuring;
         el.simBtns.forEach(btn => {
           btn.disabled = !simEnabled;
         });
 
-        // Referenz-Toggle & Kurven-Toggle
         el.btnRefMat.classList.toggle('active', state.refBasis === 'mat');
         el.btnRefKmp.classList.toggle('active', state.refBasis === 'kmp');
 
@@ -1713,7 +2088,6 @@
           ? 'Live-Verlauf (Oszilloskop)'
           : 'Einzelschritt-Detail (IC → TO)';
 
-        // Export-Buttons
         const activeContacts = getActiveAthlete().contacts;
         const totalAll = state.athletes.reduce((sum, a) => sum + a.contacts.length, 0);
         el.btnExportCsv.disabled = activeContacts.length === 0;
@@ -1723,6 +2097,7 @@
       function renderCurrentStep() {
         const contact = getSelectedContact();
         if (!contact) {
+          lastAnimatedContactId = null;
           el.currentStepMeta.textContent = 'Noch kein Schritt aufgezeichnet';
           el.currentMs.textContent = '--';
           el.currentCatBadge.textContent = 'Bereit';
@@ -1732,6 +2107,7 @@
           el.refBarFill.style.width = '0%';
           el.refBarMarker.style.left = '50%';
           el.refScaleMax.textContent = '600 ms';
+          updateGauge(null, 0, 600);
           return;
         }
 
@@ -1742,7 +2118,15 @@
         const maxScale = Math.max(cat.scaleMax, contact.durationMs + 100);
 
         el.currentStepMeta.textContent = `Schritt #${contact.id} • ${contact.time}`;
-        el.currentMs.textContent = contact.durationMs;
+
+        const contactKey = state.activeAthleteId + '_' + contact.id;
+        if (lastAnimatedContactId !== contactKey) {
+          lastAnimatedContactId = contactKey;
+          animateMsValue(contact.durationMs);
+        } else {
+          el.currentMs.textContent = contact.durationMs;
+        }
+
         el.currentCatBadge.textContent = cat.label;
         el.refLabelText.innerHTML = `Referenz (${refName}): <strong>${refVal} ms</strong>`;
 
@@ -1762,6 +2146,8 @@
         el.refBarFill.style.width = fillPct.toFixed(1) + '%';
         el.refBarMarker.style.left = markerPct.toFixed(1) + '%';
         el.refScaleMax.textContent = maxScale + ' ms';
+
+        updateGauge(contact.durationMs, refVal, maxScale);
       }
 
       function renderNormsTable() {
@@ -1846,6 +2232,12 @@
         const h = rect.height;
         if (w <= 0 || h <= 0) return;
 
+        const isDark = document.body.classList.contains('dark-mode');
+        const gridColor = isDark ? '#24382d' : '#e5ece8';
+        const labelColor = isDark ? '#94a3b8' : '#6b7280';
+        const signalColor = isDark ? '#4ade80' : '#14532d';
+        const fillColor = isDark ? 'rgba(74, 222, 128, 0.14)' : 'rgba(22, 101, 52, 0.10)';
+
         const padL = 44;
         const padR = 14;
         const padT = 18;
@@ -1857,10 +2249,9 @@
 
         ctx.clearRect(0, 0, w, h);
 
-        // Horizontales Gitter (0, 1000, 2000, 3000, 4000)
-        ctx.strokeStyle = '#e5ece8';
+        ctx.strokeStyle = gridColor;
         ctx.lineWidth = 1;
-        ctx.fillStyle = '#6b7280';
+        ctx.fillStyle = labelColor;
         ctx.font = '11px -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
@@ -1874,7 +2265,6 @@
           ctx.fillText(String(val), padL - 6, y);
         });
 
-        // Gestrichelte Schwellen- und Rücksetzlinie
         const yThresh = yForAdc(state.adcThreshold);
         const yReset = yForAdc(state.adcReset);
 
@@ -1895,7 +2285,6 @@
         ctx.restore();
 
         if (state.chartView === 'scope') {
-          // Live-Oszilloskop
           const buf = state.scopeBuffer;
           ctx.beginPath();
           for (let i = 0; i < buf.length; i++) {
@@ -1904,14 +2293,13 @@
             if (i === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           }
-          ctx.strokeStyle = '#14532d';
+          ctx.strokeStyle = signalColor;
           ctx.lineWidth = 2;
           ctx.stroke();
         } else {
-          // Einzelschritt-Detail (IC -> TO)
           const contact = getSelectedContact();
           if (!contact || !contact.curve) {
-            ctx.fillStyle = '#6b7280';
+            ctx.fillStyle = labelColor;
             ctx.font = '13px -apple-system, BlinkMacSystemFont, sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText('Noch kein Schritt für die Detailansicht vorhanden.', padL + plotW / 2, padT + plotH / 2);
@@ -1923,11 +2311,9 @@
           const xIc = xForIdx(icIdx);
           const xTo = xForIdx(toIdx);
 
-          // Kontaktbereich farblich hinterlegen
-          ctx.fillStyle = 'rgba(22, 101, 52, 0.10)';
+          ctx.fillStyle = fillColor;
           ctx.fillRect(xIc, padT, xTo - xIc, plotH);
 
-          // Kurve zeichnen
           ctx.beginPath();
           for (let i = 0; i < points.length; i++) {
             const x = xForIdx(i);
@@ -1935,11 +2321,10 @@
             if (i === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           }
-          ctx.strokeStyle = '#14532d';
+          ctx.strokeStyle = signalColor;
           ctx.lineWidth = 2.2;
           ctx.stroke();
 
-          // IC & TO Marker-Punkte
           ctx.fillStyle = '#dc2626';
           ctx.beginPath();
           ctx.arc(xIc, yThresh, 4.5, 0, Math.PI * 2);
@@ -1950,7 +2335,6 @@
           ctx.arc(xTo, yReset, 4.5, 0, Math.PI * 2);
           ctx.fill();
 
-          // Beschriftungen IC, TO und Δt
           ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillStyle = '#dc2626';
@@ -1958,7 +2342,7 @@
           ctx.fillStyle = '#d97706';
           ctx.fillText('TO', xTo, h - 8);
 
-          ctx.fillStyle = '#14532d';
+          ctx.fillStyle = signalColor;
           ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, sans-serif';
           ctx.fillText(`Δt = ${durationMs} ms`, (xIc + xTo) / 2, padT + 14);
         }
@@ -1982,7 +2366,12 @@
       /* ======================================================================
          Event-Listener
          ====================================================================== */
-      // Tabs wechseln
+      el.btnThemeToggle.addEventListener('click', () => {
+        const next = !document.body.classList.contains('dark-mode');
+        applyTheme(next);
+        showToast(next ? 'Hallen-Modus (Dark) aktiv' : 'Heller Modus aktiv');
+      });
+
       function switchTab(tabId) {
         el.tabBtns.forEach(btn => {
           const active = btn.dataset.tab === tabId;
@@ -2001,7 +2390,6 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      // Betriebsmodus
       el.btnModeDemo.addEventListener('click', () => {
         state.mode = 'demo';
         updateUI();
@@ -2015,7 +2403,6 @@
         showToast('Live-Modus (ESP32 getrennt)');
       });
 
-      // Athleten-Verwaltung
       el.selectAthlete.addEventListener('change', (e) => {
         state.activeAthleteId = e.target.value;
         state.selectedContactId = null;
@@ -2051,7 +2438,6 @@
         saveToStorage();
       });
 
-      // Kalibrierung (simuliert 1,2 s Nullpunktabgleich)
       el.btnCalibrate.addEventListener('click', () => {
         if (state.isCalibrating) return;
         state.isCalibrating = true;
@@ -2072,7 +2458,6 @@
         }, 1200);
       });
 
-      // Messung starten / stoppen
       el.btnMeasure.addEventListener('click', () => {
         if (!state.isCalibrated) return;
         state.isMeasuring = !state.isMeasuring;
@@ -2080,7 +2465,6 @@
         showToast(state.isMeasuring ? 'Messung gestartet' : 'Messung gestoppt');
       });
 
-      // Referenz-Basis umschalten
       el.btnRefMat.addEventListener('click', () => {
         state.refBasis = 'mat';
         updateUI();
@@ -2093,12 +2477,10 @@
         renderCurrentStep();
       });
 
-      // Demo-Simulator Buttons
       el.simBtns.forEach(btn => {
         btn.addEventListener('click', () => triggerSimulatedStep(btn.dataset.cat));
       });
 
-      // Kurvenansicht umschalten
       el.btnViewScope.addEventListener('click', () => {
         state.chartView = 'scope';
         updateUI();
@@ -2111,7 +2493,6 @@
         drawCanvas();
       });
 
-      // Klick auf "Kurve" in der Verlaufstabelle
       el.historyBody.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-view-id]');
         if (!btn) return;
@@ -2121,7 +2502,6 @@
         renderAllData();
       });
 
-      // CSV-Export (Aktueller Athlet)
       el.btnExportCsv.addEventListener('click', () => {
         const ath = getActiveAthlete();
         if (ath.contacts.length === 0) return;
@@ -2141,7 +2521,6 @@
         showToast('CSV (Aktueller Athlet) exportiert');
       });
 
-      // Gesamt-CSV-Export (Alle Athleten)
       el.btnExportAllCsv.addEventListener('click', () => {
         const rows = [];
         state.athletes.forEach(ath => {
@@ -2172,7 +2551,6 @@
         URL.revokeObjectURL(url);
       }
 
-      // Aktuellen Athleten löschen
       el.btnDeleteAthlete.addEventListener('click', () => {
         const ath = getActiveAthlete();
         const name = ath.name.trim() || 'Unbenannter Athlet';
@@ -2209,7 +2587,6 @@
         }
       });
 
-      // Alle Daten zurücksetzen
       el.btnResetAll.addEventListener('click', () => {
         openConfirmModal(
           'Alle Daten zurücksetzen?',
@@ -2228,7 +2605,6 @@
         );
       });
 
-      // Modal schließen / bestätigen
       el.btnConfirmCancel.addEventListener('click', closeConfirmModal);
       el.confirmModal.addEventListener('click', (e) => {
         if (e.target === el.confirmModal) closeConfirmModal();
@@ -2244,6 +2620,7 @@
          ====================================================================== */
       window.addEventListener('resize', resizeCanvas);
       window.addEventListener('load', () => {
+        initTheme();
         loadFromStorage();
         resizeCanvas();
         renderAllData();

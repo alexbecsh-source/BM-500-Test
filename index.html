@@ -961,7 +961,12 @@
   <!-- BM-500 Start-Logo (1,5 Sekunden) + App-Installation -->
   <div id="bmSplash" style="position:fixed;inset:0;z-index:99999;background:#14502A;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity 0.4s ease;">
   <img id="bmLogo" src="icon.jpeg" alt="BM-500" style="position:absolute;width:240px;height:240px;object-fit:contain;transition:opacity 0.35s ease, transform 0.35s ease;">
-  <img id="bmLunge" src="lunge.png" alt="Ausfallschritt" style="position:absolute;width:260px;height:260px;object-fit:contain;mix-blend-mode:lighten;opacity:0;transform:translateX(-45px) scale(0.92);transition:opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);">
+  <div id="bmLungeWrap" style="position:absolute;display:flex;flex-direction:column;align-items:center;gap:22px;opacity:0;transform:translateX(-45px) scale(0.92);transition:opacity 0.4s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);">
+    <img src="lunge.png" alt="Ausfallschritt" style="width:260px;height:260px;object-fit:contain;mix-blend-mode:lighten;">
+    <div style="width:160px;height:3px;background:rgba(255,255,255,0.22);border-radius:999px;overflow:hidden;">
+      <div id="bmBarFill" style="width:0%;height:100%;background:#ffffff;border-radius:999px;transition:width 1.05s cubic-bezier(0.22, 1, 0.36, 1);"></div>
+    </div>
+  </div>
 </div>
 <script>
   if ('serviceWorker' in navigator) {
@@ -969,14 +974,18 @@
   }
   setTimeout(function() {
     var logo = document.getElementById('bmLogo');
-    var lunge = document.getElementById('bmLunge');
+    var wrap = document.getElementById('bmLungeWrap');
+    var bar = document.getElementById('bmBarFill');
     if (logo) {
       logo.style.opacity = '0';
       logo.style.transform = 'scale(0.92)';
     }
-    if (lunge) {
-      lunge.style.opacity = '1';
-      lunge.style.transform = 'translateX(0) scale(1)';
+    if (wrap) {
+      wrap.style.opacity = '1';
+      wrap.style.transform = 'translateX(0) scale(1)';
+    }
+    if (bar) {
+      setTimeout(function() { bar.style.width = '100%'; }, 60);
     }
   }, 650);
 
@@ -988,7 +997,6 @@
     }
   }, 1850);
 </script>
-
   <div class="app-container">
 
     <!-- 1. HEADER -->

@@ -1,6 +1,6 @@
 {
   "name": "BM-500 Test",
-  "short_name": "BM-500 Test",
+  "short_name": "Sensormatte Analyse",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#14502A",

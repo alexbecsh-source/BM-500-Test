@@ -2407,6 +2407,33 @@
       el.tabBtns.forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
+      // Swipe zwischen Tabs (ignoriert breite Tabellen, Eingabefelder & Canvas)
+      const TAB_ORDER = ['tab-live', 'tab-norms', 'tab-export'];
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let swipeBlocked = false;
+
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        swipeBlocked = !!e.target.closest('.table-container, input, select, canvas');
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (swipeBlocked || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          const activePanel = document.querySelector('.tab-panel.active');
+          const idx = TAB_ORDER.indexOf(activePanel ? activePanel.id : 'tab-live');
+          const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+          if (nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
+            switchTab(TAB_ORDER[nextIdx]);
+          }
+        }
+      }, { passive: true });
 
       el.btnModeDemo.addEventListener('click', () => {
         state.mode = 'demo';

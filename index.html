@@ -2435,6 +2435,120 @@
         }
       }, { passive: true });
 
+/* ======================================================================
+         Bluetooth (BLE) Anbindung für XIAO ESP32-S3 ("BM-500")
+         ====================================================================== */
+      const BLE_SERVICE_UUID = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
+      const BLE_CMD_UUID     = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
+      const BLE_DATA_UUID    = '1c95d5e3-d8f7-413a-bf3d-7a2e5d7be87e';
+
+      let bleDevice = null;
+      let bleCmdChar = null;
+      let calibTimer = null;
+
+      async function sendBleCmd(cmd) {
+        if (!bleCmdChar) return;
+        const data = new TextEncoder().encode(cmd);
+        await bleCmdChar.writeValue(data);
+      }
+
+      function classifyDuration(ms) {
+        if (ms < 240) return 'sidestep';
+        if (ms < 380) return 'explosiv';
+        if (ms < 550) return 'tief';
+        if (ms < 900) return 'normal';
+        return 'lang';
+      }
+
+      function handleBleMessage(event) {
+        const raw = new TextDecoder().decode(event.target.value);
+        let msg;
+        try { msg = JSON.parse(raw); } catch (e) { return; }
+
+        if (msg.t === 'adc' && state.mode === 'live') {
+          state.livePulseQueue.push(msg.v);
+          return;
+        }
+
+        if (msg.t === 'cal') {
+          clearInterval(calibTimer);
+          state.adcRest = msg.rest;
+          state.adcThreshold = msg.th;
+          state.adcReset = msg.rs;
+          state.isCalibrating = false;
+          state.isCalibrated = true;
+          state.scopeBuffer.fill(msg.rest);
+          updateUI();
+          drawCanvas();
+          showToast(`ESP32 kalibriert (Ruhe: ${msg.rest})`);
+          return;
+        }
+
+        if (msg.t === 'step' && state.isMeasuring) {
+          const catKey = classifyDuration(msg.ms);
+          const athlete = getActiveAthlete();
+          const curve = generateRealisticStepCurve(catKey, msg.ms);
+          curve.adcMax = msg.max;
+
+          const timeStr = new Date().toLocaleTimeString('de-DE', {
+            hour: '2-digit', minute: '2-digit', second: '2-digit'
+          });
+
+          const newContact = {
+            id: athlete.contacts.length + 1,
+            time: timeStr,
+            catKey: catKey,
+            durationMs: msg.ms,
+            adcMax: msg.max,
+            curve: curve
+          };
+
+          athlete.contacts.unshift(newContact);
+          state.selectedContactId = newContact.id;
+          saveToStorage();
+          renderAllData();
+        }
+      }
+
+      async function connectBle() {
+        if (!navigator.bluetooth) {
+          showToast('Browser unterstützt kein Web-Bluetooth (Chrome/Edge nutzen)');
+          return;
+        }
+        try {
+          showToast('Suche BM-500...');
+          bleDevice = await navigator.bluetooth.requestDevice({
+            filters: [{ name: 'BM-500' }],
+            optionalServices: [BLE_SERVICE_UUID]
+          });
+
+          bleDevice.addEventListener('gattserverdisconnected', () => {
+            state.espConnected = false;
+            state.isMeasuring = false;
+            state.isCalibrating = false;
+            bleCmdChar = null;
+            clearInterval(calibTimer);
+            updateUI();
+            showToast('BM-500 getrennt');
+          });
+
+          const server = await bleDevice.gatt.connect();
+          const service = await server.getPrimaryService(BLE_SERVICE_UUID);
+          bleCmdChar = await service.getCharacteristic(BLE_CMD_UUID);
+          const dataChar = await service.getCharacteristic(BLE_DATA_UUID);
+          await dataChar.startNotifications();
+          dataChar.addEventListener('characteristicvaluechanged', handleBleMessage);
+
+          state.espConnected = true;
+          updateUI();
+          showToast('BM-500 über Bluetooth verbunden');
+        } catch (err) {
+          state.espConnected = false;
+          updateUI();
+          showToast('Verbindung abgebrochen');
+        }
+      }
+
       el.btnModeDemo.addEventListener('click', () => {
         state.mode = 'demo';
         updateUI();
@@ -2445,7 +2559,9 @@
         state.mode = 'live';
         state.isMeasuring = false;
         updateUI();
-        showToast('Live-Modus (ESP32 getrennt)');
+        if (!state.espConnected) {
+          connectBle();
+        }
       });
 
       el.selectAthlete.addEventListener('change', (e) => {
@@ -2483,33 +2599,57 @@
         saveToStorage();
       });
 
-      el.btnCalibrate.addEventListener('click', () => {
+      el.btnCalibrate.addEventListener('click', async () => {
         if (state.isCalibrating) return;
         state.isCalibrating = true;
         state.isMeasuring = false;
         updateUI();
 
-        setTimeout(() => {
-          const rest = 1867 + Math.round((Math.random() - 0.5) * 14);
-          state.adcRest = rest;
-          state.adcThreshold = rest + 200;
-          state.adcReset = rest + 120;
-          state.isCalibrating = false;
-          state.isCalibrated = true;
-          state.scopeBuffer.fill(rest);
-          updateUI();
-          drawCanvas();
-          showToast(`Kalibriert (Ruhe: ${rest})`);
-        }, 1200);
+        let secLeft = 5;
+        el.btnCalibrate.textContent = `Kalibrierung läuft... (${secLeft}s)`;
+
+        if (state.mode === 'live' && state.espConnected) {
+          await sendBleCmd('CAL');
+          calibTimer = setInterval(() => {
+            secLeft--;
+            if (secLeft > 0) {
+              el.btnCalibrate.textContent = `Kalibrierung läuft... (${secLeft}s)`;
+            } else {
+              clearInterval(calibTimer);
+              el.btnCalibrate.textContent = 'Warte auf ESP32...';
+            }
+          }, 1000);
+        } else {
+          calibTimer = setInterval(() => {
+            secLeft--;
+            if (secLeft > 0) {
+              el.btnCalibrate.textContent = `Kalibrierung läuft... (${secLeft}s)`;
+            } else {
+              clearInterval(calibTimer);
+              const rest = 1867 + Math.round((Math.random() - 0.5) * 14);
+              state.adcRest = rest;
+              state.adcThreshold = rest + 200;
+              state.adcReset = rest + 120;
+              state.isCalibrating = false;
+              state.isCalibrated = true;
+              state.scopeBuffer.fill(rest);
+              updateUI();
+              drawCanvas();
+              showToast(`Kalibriert (Ruhe: ${rest})`);
+            }
+          }, 1000);
+        }
       });
 
-      el.btnMeasure.addEventListener('click', () => {
+      el.btnMeasure.addEventListener('click', async () => {
         if (!state.isCalibrated) return;
         state.isMeasuring = !state.isMeasuring;
+        if (state.mode === 'live' && state.espConnected) {
+          await sendBleCmd(state.isMeasuring ? 'START' : 'STOP');
+        }
         updateUI();
         showToast(state.isMeasuring ? 'Messung gestartet' : 'Messung gestoppt');
       });
-
       el.btnRefMat.addEventListener('click', () => {
         state.refBasis = 'mat';
         updateUI();
